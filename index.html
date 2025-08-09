@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <style>
+        /* Add some simple styling */
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #result-container {
+            margin-top: 20px;
+        }
+
+        #shortened-url {
+            font-size: 1.2em;
+            word-wrap: break-word;
+            margin: 10px 0;
+        }
+
+        #copy-btn {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        #copy-btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <h1>URL Shortener</h1>
+    <form id="url-form">
+        <input type="url" id="url-input" placeholder="Enter URL to shorten" required />
+        <button type="submit" id="submit-btn">Shorten URL</button>
+    </form>
+
+    <!-- Result container for shortened URL -->
+    <div id="result-container" style="display: none;">
+        <p>Your shortened URL:</p>
+        <p id="shortened-url"></p>
+        <button id="copy-btn">Copy to Clipboard</button>
+    </div>
+
+    <script>
+        // JavaScript function to handle the form submission
+        document.getElementById('url-form').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Prevent page reload
+
+            const url = document.getElementById('url-input').value;
+            const submitBtn = document.getElementById('submit-btn');
+            const resultContainer = document.getElementById('result-container');
+            const shortenedUrlEl = document.getElementById('shortened-url');
+
+            // Disable the submit button after submitting
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Submitting...";
+
+            try {
+                // Send the URL to the server (replace this URL with your actual API endpoint)
+                const response = await fetch('/short', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    const shortenedUrl = data.shortened_url;  // Replace with your actual response field
+
+                    // Display the shortened URL and the copy button
+                    shortenedUrlEl.textContent = shortenedUrl;
+                    resultContainer.style.display = 'block';
+
+                    // Enable the copy button
+                    const copyBtn = document.getElementById('copy-btn');
+                    copyBtn.disabled = false;
+                    copyBtn.addEventListener('click', function() {
+                        // Copy shortened URL to clipboard
+                        navigator.clipboard.writeText(shortenedUrl).then(function() {
+                            alert('URL copied to clipboard!');
+                        }).catch(function(err) {
+                            console.error('Error copying URL to clipboard: ', err);
+                        });
+                    });
+
+                } else {
+                    alert('Error shortening URL. Please try again.');
+                }
+            } catch (error) {
+                alert('Error occurred: ' + error.message);
+            }
+
+            // Re-enable the submit button after response is handled
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Shorten URL";
+        });
+    </script>
+</body>
+</html>
